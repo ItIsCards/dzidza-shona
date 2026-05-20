@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Dzidza Shona — Learn Shona</title>
+<meta name="description" content="A 5-week beginner journey learning Shona. Zimbabwe x Aotearoa, a love story in two languages." />
+<style>
+  /* ---- Fonts ---- */
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap');
+
+  /* ---- Theme tokens ---- */
+  :root {
+    --bg-0: #0b0a08;
+    --bg-1: #14110c;
+    --bg-2: #1b1610;
+    --ink: #f3ead8;
+    --ink-soft: #c4b49a;
+    --ink-faint: #8a7c66;
+    --ink-ghost: #5a5040;
+    --line: #2a2419;
+    --line-soft: #221d14;
+
+    --gold: #e0b14a;
+    --gold-deep: #b88a2c;
+    --terra: #d96a4a;       /* Zimbabwe earth red */
+    --leaf: #6bbf8a;        /* pounamu green */
+    --sky: #5aa6e0;
+    --plum: #a86bc4;
+
+    --radius: 14px;
+    --shadow: 0 18px 50px -20px rgba(0,0,0,0.7);
+    --maxw: 820px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 80% 60% at 15% -5%, rgba(217,106,74,0.16), transparent 60%),
+      radial-gradient(ellipse 70% 55% at 100% 8%, rgba(90,166,224,0.12), transparent 55%),
+      radial-gradient(ellipse 90% 70% at 50% 110%, rgba(107,191,138,0.10), transparent 60%),
+      linear-gradient(160deg, var(--bg-0) 0%, var(--bg-1) 45%, var(--bg-0) 100%);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: 'Spectral', Georgia, serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* faint paper grain */
+  body::before {
+    content: "";
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: var(--maxw); margin: 0 auto; }
+
+  /* ---- Header ---- */
+  header {
+    position: relative;
+    text-align: center;
+    padding: 46px 22px 30px;
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+  }
+  header::after {
+    content: "";
+    position: absolute; left: 50%; bottom: -1px; transform: translateX(-50%);
+    width: 160px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .kicker {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 18px;
+  }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500; font-size: clamp(34px, 8vw, 60px);
+    margin: 0 0 10px; letter-spacing: 0.5px; line-height: 1;
+    color: #fff;
+    text-shadow: 0 2px 40px rgba(224,177,74,0.25);
+  }
+  .subtitle { color: var(--ink-faint); font-style: italic; font-size: 15px; margin: 0; }
+
+  /* overall progress ring in header */
+  .hdr-progress {
+    margin-top: 22px; display: inline-flex; align-items: center; gap: 12px;
+    background: rgba(0,0,0,0.25); border: 1px solid var(--line);
+    padding: 8px 16px 8px 10px; border-radius: 40px;
+  }
+  .ring { --p: 0; width: 38px; height: 38px; flex-shrink: 0; }
+  .ring circle { fill: none; stroke-width: 4; }
+  .ring .bg { stroke: var(--line); }
+  .ring .fg { stroke: var(--gold); stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; transform: rotate(-90deg); transform-origin: 50% 50%; }
+  .hdr-progress .label { font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 1px; color: var(--ink-soft); }
+  .hdr-progress .label b { color: var(--gold); }
+
+  /* ---- Tabs ---- */
+  nav.tabs {
+    display: flex; gap: 4px; padding: 6px;
+    background: rgba(0,0,0,0.3); border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 20;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    overflow-x: auto;
+  }
+  nav.tabs button {
+    flex: 1; min-width: max-content;
+    padding: 11px 16px; border: none; background: none;
+    color: var(--ink-faint); cursor: pointer;
+    font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 1.5px;
+    text-transform: uppercase; border-radius: 8px;
+    transition: all 0.18s; white-space: nowrap;
+  }
+  nav.tabs button:hover { color: var(--ink-soft); }
+  nav.tabs button.active { color: var(--bg-0); background: var(--gold); font-weight: 500; }
+
+  /* ---- Content ---- */
+  main { padding: 26px 20px 60px; }
+  .lead { color: var(--ink-soft); font-size: 15px; margin: 0 0 24px; max-width: 60ch; }
+  .fade { animation: fade 0.4s ease both; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* ---- Week cards (plan) ---- */
+  .weeks { display: flex; flex-direction: column; gap: 13px; }
+  .week-card {
+    position: relative; display: flex; align-items: center; gap: 16px;
+    background: linear-gradient(135deg, var(--bg-2), rgba(20,17,12,0.4));
+    border: 1px solid var(--line); border-left: 4px solid var(--wc, var(--gold));
+    border-radius: var(--radius); padding: 18px 18px 18px 20px;
+    cursor: pointer; transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+  }
+  .week-card:hover { transform: translateX(4px); box-shadow: var(--shadow); border-color: var(--wc); }
+  .week-emoji {
+    flex-shrink: 0; width: 46px; height: 46px; display: grid; place-items: center;
+    border-radius: 12px; font-family: 'Fraunces', serif; font-weight: 600; font-size: 20px;
+    color: var(--wc); background: color-mix(in srgb, var(--wc) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--wc) 35%, transparent);
+  }
+  .week-body { flex: 1; min-width: 0; }
+  .week-tag {
+    display: inline-block; font-family: 'DM Mono', monospace;
+    font-size: 9.5px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--wc); background: color-mix(in srgb, var(--wc) 12%, transparent);
+    padding: 2px 9px; border-radius: 20px; margin-bottom: 7px;
+  }
+  .week-title { font-family: 'Fraunces', serif; font-size: 18px; color: var(--ink); margin: 0 0 3px; }
+  .week-desc { font-size: 12.5px; color: var(--ink-faint); line-height: 1.5; }
+  .week-meta { flex-shrink: 0; text-align: right; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--ink-ghost); }
+  .week-meta .done { color: var(--leaf); }
+  .week-bar { width: 54px; height: 4px; background: var(--line); border-radius: 4px; margin-top: 6px; overflow: hidden; }
+  .week-bar > span { display: block; height: 100%; background: var(--wc); border-radius: 4px; transition: width 0.5s; }
+
+  /* tips box */
+  .panel {
+    margin-top: 26px; background: rgba(0,0,0,0.22);
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 20px;
+  }
+  .panel-h { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; margin: 0 0 14px; }
+  .tip { display: flex; gap: 11px; font-size: 13.5px; color: var(--ink-soft); margin-bottom: 11px; line-height: 1.55; }
+  .tip:last-child { margin-bottom: 0; }
+  .tip .check { color: var(--leaf); flex-shrink: 0; font-weight: 600; }
+
+  /* ---- Week selector pills ---- */
+  .pills { display: flex; gap: 8px; margin-bottom: 22px; overflow-x: auto; padding-bottom: 4px; }
+  .pill {
+    flex-shrink: 0; padding: 8px 15px; border: 1px solid var(--line);
+    background: var(--bg-2); color: var(--ink-faint);
+    border-radius: 30px; cursor: pointer; font-family: 'DM Mono', monospace;
+    font-size: 12px; letter-spacing: 1px; transition: all 0.18s; position: relative;
+  }
+  .pill.active { color: var(--bg-0); font-weight: 600; border-color: transparent; }
+  .pill .pdot { position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--leaf); border: 2px solid var(--bg-0); display: none; }
+  .pill.complete .pdot { display: block; }
+
+  /* ---- Week banner ---- */
+  .banner {
+    background: linear-gradient(135deg, var(--bg-2), rgba(20,17,12,0.3));
+    border: 1px solid color-mix(in srgb, var(--wc, var(--gold)) 30%, var(--line));
+    border-left: 4px solid var(--wc, var(--gold));
+    border-radius: var(--radius); padding: 18px 20px; margin-bottom: 22px;
+  }
+  .banner-title { font-family: 'Fraunces', serif; font-size: 21px; color: #fff; margin: 0 0 5px; display: flex; align-items: center; gap: 10px; }
+  .banner-emoji { font-size: 16px; color: var(--wc); font-weight: 600; }
+  .banner-desc { font-size: 13px; color: var(--ink-faint); margin: 0 0 14px; }
+  .banner-prog { display: flex; align-items: center; gap: 10px; }
+  .banner-prog .bar { flex: 1; height: 6px; background: var(--line); border-radius: 6px; overflow: hidden; }
+  .banner-prog .bar > span { display: block; height: 100%; background: var(--wc); transition: width 0.5s; }
+  .banner-prog .num { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--ink-soft); white-space: nowrap; }
+
+  .hint-row { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1.5px; color: var(--ink-ghost); text-transform: uppercase; margin: 0 0 12px 2px; }
+
+  /* ---- Phrase cards ---- */
+  .cards { display: grid; gap: 11px; }
+  .card {
+    background: var(--bg-2); border: 1px solid var(--line);
+    border-radius: var(--radius); overflow: hidden; transition: border-color 0.2s;
+  }
+  .card.learned { border-color: color-mix(in srgb, var(--leaf) 45%, var(--line)); }
+  .card-head {
+    display: flex; align-items: center; gap: 12px; padding: 15px 16px; cursor: pointer;
+  }
+  .card-main { flex: 1; min-width: 0; }
+  .shona { font-family: 'Fraunces', serif; font-size: 21px; color: #fff; margin: 0 0 2px; }
+  .english { font-size: 13.5px; color: var(--ink-faint); }
+  .chev { color: var(--ink-ghost); font-size: 13px; transition: transform 0.25s, color 0.2s; flex-shrink: 0; }
+  .card.open .chev { transform: rotate(180deg); color: var(--wc); }
+
+  /* learned checkbox */
+  .learn-btn {
+    flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%;
+    border: 1.5px solid var(--ink-ghost); background: none; cursor: pointer;
+    display: grid; place-items: center; color: transparent; font-size: 14px;
+    transition: all 0.2s; padding: 0;
+  }
+  .learn-btn:hover { border-color: var(--leaf); }
+  .card.learned .learn-btn { background: var(--leaf); border-color: var(--leaf); color: var(--bg-0); }
+
+  .card-body { max-height: 0; overflow: hidden; transition: max-height 0.32s ease; }
+  .card.open .card-body { max-height: 420px; }
+  .card-body-inner { padding: 0 16px 16px; border-top: 1px solid var(--line-soft); margin: 0 16px; padding: 13px 0 4px; }
+  .field { margin-bottom: 13px; }
+  .field:last-child { margin-bottom: 0; }
+  .field-label { font-family: 'DM Mono', monospace; font-size: 9.5px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+  .pron { font-family: 'Fraunces', serif; font-style: italic; font-size: 18px; color: var(--gold); }
+  .note-box { background: rgba(0,0,0,0.28); border-radius: 9px; padding: 11px 13px; }
+  .note-box .field-label { color: var(--gold-deep); }
+  .note-box .note-text { font-size: 12.5px; color: var(--ink-soft); line-height: 1.65; }
+  .maori { display: flex; gap: 9px; align-items: flex-start; }
+  .maori .field-label { color: var(--leaf); margin: 2px 0 0; white-space: nowrap; }
+  .maori .maori-text { font-size: 13px; color: color-mix(in srgb, var(--leaf) 70%, var(--ink-soft)); line-height: 1.55; }
+
+  /* cultural + challenge */
+  .culture { margin-top: 22px; background: rgba(40,20,55,0.25); border: 1px solid color-mix(in srgb, var(--plum) 30%, var(--line)); border-radius: var(--radius); padding: 17px 19px; }
+  .culture .field-label { color: var(--plum); }
+  .culture p { font-size: 13px; color: var(--ink-soft); line-height: 1.7; margin: 6px 0 0; }
+  .challenge { margin-top: 12px; background: rgba(20,45,25,0.25); border: 1px solid color-mix(in srgb, var(--leaf) 30%, var(--line)); border-radius: var(--radius); padding: 17px 19px; }
+  .challenge .field-label { color: var(--leaf); }
+  .challenge p { font-size: 13px; color: var(--ink-soft); line-height: 1.7; margin: 6px 0 0; }
+
+  /* ---- Alphabet ---- */
+  .alpha-note { background: rgba(20,45,25,0.22); border: 1px solid color-mix(in srgb, var(--leaf) 28%, var(--line)); border-radius: var(--radius); padding: 15px 17px; margin-bottom: 20px; }
+  .alpha-note .field-label { color: var(--leaf); }
+  .alpha-note p { font-size: 13px; color: var(--ink-soft); line-height: 1.7; margin: 6px 0 0; }
+  .alpha-note b { color: var(--gold); }
+  .alpha-grid { display: grid; gap: 8px; }
+  .alpha {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--bg-2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 12px 15px;
+  }
+  .alpha.special { border-color: color-mix(in srgb, var(--gold) 35%, var(--line)); background: linear-gradient(135deg, var(--bg-2), rgba(224,177,74,0.05)); }
+  .alpha-letter { font-family: 'Fraunces', serif; font-style: italic; font-weight: 600; font-size: 21px; color: var(--gold); width: 44px; text-align: center; flex-shrink: 0; }
+  .alpha-body { flex: 1; min-width: 0; }
+  .alpha-sound { font-size: 13px; color: var(--ink-soft); }
+  .alpha-eg { font-size: 11.5px; color: var(--ink-ghost); margin-top: 1px; }
+  .alpha-eg b { color: var(--gold-deep); font-weight: 500; }
+  .badge { font-family: 'DM Mono', monospace; font-size: 8.5px; letter-spacing: 1.5px; background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--gold); padding: 3px 7px; border-radius: 10px; flex-shrink: 0; }
+
+  /* reset button */
+  .reset-row { margin-top: 30px; text-align: center; }
+  .reset-btn {
+    font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 1.5px;
+    background: none; border: 1px solid var(--line); color: var(--ink-ghost);
+    padding: 9px 18px; border-radius: 24px; cursor: pointer; transition: all 0.18s;
+  }
+  .reset-btn:hover { border-color: var(--terra); color: var(--terra); }
+
+  /* footer */
+  footer { text-align: center; padding: 26px 20px 40px; color: var(--ink-ghost); font-size: 12px; border-top: 1px solid var(--line-soft); }
+  footer .fr { font-family: 'Fraunces', serif; font-style: italic; font-size: 14px; color: var(--ink-faint); }
+
+  /* little toast */
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+    background: var(--bg-2); border: 1px solid var(--gold); color: var(--ink);
+    padding: 11px 20px; border-radius: 30px; font-size: 13px; z-index: 50;
+    opacity: 0; pointer-events: none; transition: all 0.3s; box-shadow: var(--shadow);
+    font-family: 'Spectral', serif;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 38px; }
+    .week-meta { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Zimbabwe &times; Aotearoa</div>
+    <h1>Dzidza Shona</h1>
+    <p class="subtitle">Learn Shona &mdash; a love story in two languages</p>
+    <div class="hdr-progress" id="hdrProgress" style="display:none;">
+      <svg class="ring" viewBox="0 0 38 38">
+        <circle class="bg" cx="19" cy="19" r="16"></circle>
+        <circle class="fg" id="ringFg" cx="19" cy="19" r="16" stroke-dasharray="100.5" stroke-dashoffset="100.5"></circle>
+      </svg>
+      <span class="label"><b id="progPct">0%</b> &middot; <span id="progCount">0 of 0</span> learned</span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="plan" class="active">Lesson Plan</button>
+    <button data-tab="phrases">Phrases</button>
+    <button data-tab="alphabet">Alphabet</button>
+  </nav>
+
+  <main id="content"></main>
+
+  <footer>
+    <div class="fr">Dzidza zvakanaka &mdash; learn well</div>
+    <div style="margin-top:8px;">Built for hosting on GitHub Pages &middot; all progress saved on your device</div>
+  </footer>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* =========================================================================
+   PRONUNCIATION KEY (used throughout)
+   Vowels are always pure: a="ah", e="eh", i="ee", o="oh", u="oo"
+   Stress falls on the SECOND-TO-LAST syllable (shown in ALL CAPS)
+   Prenasalised clusters (nd, mb, ng, nz) are ONE blended sound, never split
+   Breathy clusters (mh, nh) and whistled clusters (sv, zv) are single units
+   No phantom vowels are ever inserted between consonants
+   ========================================================================= */
+
+const lessons = [
+  {
+    week: 1,
+    title: "Mhoro! — Greetings & Introductions",
+    emoji: "1",
+    color: "var(--gold)",
+    description: "The foundation of every Shona conversation. Learn to greet, introduce yourself, and respond warmly.",
+    phrases: [
+      { shona: "Mhoro", english: "Hello (to one person)", pronunciation: "MHO-ro",
+        note: "mh = breathy m. Keep lips together as for 'm', then let a soft breath push through before the vowel. One syllable cluster, no extra vowel.",
+        maoriHint: "Like saying 'morena' but shorter. Start the 'm' with a puff of air." },
+      { shona: "Mhoroi", english: "Hello (to many people)", pronunciation: "MHO-ro-ee",
+        note: "Same breathy mh as above. The final -i is a clear 'ee' vowel, don't swallow it.",
+        maoriHint: "Add a bright 'ee' on the end, like 'morena-ee'." },
+      { shona: "Makadii?", english: "How are you? (formal/respectful)", pronunciation: "ma-ka-DEE-ee",
+        note: "Four even syllables. The double -ii at the end is held slightly longer than a single i.",
+        maoriHint: "Used for elders. Show the same respect you would with kaumātua." },
+      { shona: "Ndiri zvakanaka", english: "I am fine / good", pronunciation: "NDEE-ree · ZVA-ka-NA-ka",
+        note: "nd = one blended sound. The 'n' and 'd' fire together into the vowel. zv is one whistled unit flowing straight into 'a'.",
+        maoriHint: "Your go-to response whenever someone asks how you are." },
+      { shona: "Zita rangu ndi...", english: "My name is...", pronunciation: "ZEE-ta · RAN-goo · ndee...",
+        note: "ndi at the end is the prenasalised 'nd' blending straight into 'ee', one motion.",
+        maoriHint: "Like 'Ko ... tōku ingoa'. Slot your name straight after ndee." },
+      { shona: "Ndinofara kukusangana newe", english: "Nice to meet you", pronunciation: "ndee-no-FA-ra · koo-koo-san-GA-na · NEH-weh",
+        note: "Ndi- flows as one syllable: 'nd' blended into 'ee'. Each word has stress on its second-to-last syllable.",
+        maoriHint: "Say this when meeting her family, they'll be delighted." },
+      { shona: "Unosvika sei?", english: "How's it going? / How are you?", pronunciation: "oo-no-SVEE-ka · say",
+        note: "sv = one whistled unit. Round lips slightly, blend 's' and 'v' together before the vowel.",
+        maoriHint: "Casual greeting between friends. Say it with a smile." },
+      { shona: "Fambai zvakanaka", english: "Go well / Goodbye", pronunciation: "fam-BYE · ZVA-ka-NA-ka",
+        note: "zv is one whistled unit flowing straight into 'a'. zvakanaka = 'ZVA·ka·NA·ka', stress on NA.",
+        maoriHint: "Like 'haere rā', said warmly to someone who is leaving." },
+    ],
+    culturalNote: "In Shona culture, greetings are very important and show respect. Always greet someone before launching into conversation, and greet the eldest person present first.",
+    dailyChallenge: "Start every morning by saying 'Mhoro!' to your partner and end every night with 'Fambai zvakanaka' or 'Usiku wakanaka'.",
+  },
+  {
+    week: 2,
+    title: "Rudo — Love & Affection",
+    emoji: "2",
+    color: "var(--terra)",
+    description: "The words that matter most. Express love, compliments, and affection in Shona.",
+    phrases: [
+      { shona: "Ndinokuda", english: "I love you", pronunciation: "ndee-no-KOO-da",
+        note: "Ndi- is one blended syllable: 'nd' fires straight into 'ee'. Four syllables total, stress on 'KOO'.",
+        maoriHint: "Like 'Aroha ana ahau ki a koe'. Learn this one before anything else." },
+      { shona: "Ndiwe moyo wangu", english: "You are my heart", pronunciation: "NDEE-weh · MO-yo · WAN-goo",
+        note: "ndiwe = 'nd' blended into 'ee' then straight to 'weh'. moyo = 'MO·yo', two clean syllables.",
+        maoriHint: "Deeply romantic, will definitely make her smile." },
+      { shona: "Unzwi here?", english: "Do you understand? / Do you hear me?", pronunciation: "oon-ZWEE · HEH-reh",
+        note: "nzw = one cluster: 'nz' prenasalised, then 'w' glides into 'ee'. Don't break it apart.",
+        maoriHint: "Use this to check if she understood your Shona attempt!" },
+      { shona: "Uri wakanaka", english: "You are beautiful / good", pronunciation: "OO-ree · wa-ka-NA-ka",
+        note: "uri = 'OO·ree', two syllables. wakanaka = 'wa·ka·NA·ka', stress on NA. The r is lightly rolled.",
+        maoriHint: "'wakanaka' means beautiful, good, wonderful. Use it often." },
+      { shona: "Ndakakusuwa", english: "I missed you", pronunciation: "nda-ka-koo-SOO-wa",
+        note: "Nda- = 'nd' blended into 'a'. Five syllables, stress on 'SOO'. Ends on a clear 'a'.",
+        maoriHint: "Say this warmly when she walks through the door." },
+      { shona: "Handikukanganwe", english: "I won't forget you", pronunciation: "han-dee-koo-kan-GAN-weh",
+        note: "Six syllables. The nd in -ndi- is blended. Stress falls on 'GAN'. Ends on a clear 'weh'.",
+        maoriHint: "Deep and meaningful, save it for a special moment." },
+      { shona: "Uchandifara", english: "You make me happy", pronunciation: "oo-chan-dee-FA-ra",
+        note: "The -ndi- cluster in the middle is blended: 'nd' into 'ee', one motion. Stress on 'FA'.",
+        maoriHint: "Tell her this after she does something that lights you up." },
+      { shona: "Ndinokutenda", english: "I thank you / I appreciate you", pronunciation: "ndee-no-koo-TEN-da",
+        note: "Ndi- = blended nd into ee. Five syllables, stress on 'TEN'. Ends on a clear 'da'.",
+        maoriHint: "Use this often, gratitude is deeply valued in Shona culture." },
+    ],
+    culturalNote: "Shona love is often expressed through actions and poetry (rwiyo). Compliments about character and kindness carry as much weight as compliments about appearance.",
+    dailyChallenge: "Text your partner 'Ndinokuda' every day this week instead of 'I love you', and add one new affection phrase each day.",
+  },
+  {
+    week: 3,
+    title: "Zuva Rimwe — Daily Life",
+    emoji: "3",
+    color: "var(--sky)",
+    description: "Everyday words and phrases for morning routines, meals, and home life.",
+    phrases: [
+      { shona: "Mangwanani", english: "Good morning", pronunciation: "man-gwa-NA-nee",
+        note: "ngw = one blended unit. 'ng' (like the end of 'sing') flows directly into 'w' then the vowel.",
+        maoriHint: "Like 'ata mārie', your first word every morning." },
+      { shona: "Usiku wakanaka", english: "Good night", pronunciation: "oo-SEE-koo · wa-ka-NA-ka",
+        note: "usiku = 'oo·SEE·koo', stress on SEE. wakanaka = 'wa·ka·NA·ka', stress on NA.",
+        maoriHint: "Like 'pō mārie', say this every night before sleep." },
+      { shona: "Ndinofa nenzara", english: "I'm starving / very hungry", pronunciation: "ndee-NO-fa · nen-ZA-ra",
+        note: "Ndi- = blended nd into ee. nenzara: the nz is prenasalised, 'nz' flows as one into 'a'.",
+        maoriHint: "Dramatic and fun, say it before dinner for a laugh." },
+      { shona: "Zvakwana", english: "That's enough / I'm full", pronunciation: "zva-KWA-na",
+        note: "zv = one whistled unit. Round lips slightly and push zv straight into 'a'. kw is one blended glide.",
+        maoriHint: "Pat your stomach and say this after a big Zimbabwean meal." },
+      { shona: "Ndinosvika rinhi?", english: "When will I arrive? / What time do I get there?", pronunciation: "ndee-no-SVEE-ka · REE-nhee",
+        note: "sv = one whistled unit into 'ee'. rinhi: the nh is a breathy n, 'n' with a soft puff into 'ee'.",
+        maoriHint: "Useful text to send when you're running late." },
+      { shona: "Ngatinamate tose", english: "Let's pray together", pronunciation: "nga-tee-na-MA-teh · TOH-seh",
+        note: "Ng- at the start is the same sound as 'ng' at the end of 'sing', used as a word opener.",
+        maoriHint: "Many Shona families pray before meals, a beautiful phrase to know." },
+      { shona: "Tasvika", english: "We're here! / We have arrived!", pronunciation: "ta-SVEE-ka",
+        note: "sv = one whistled unit into 'ee'. Three syllables: 'ta'·'SVEE'·'ka'. Stress on 'SVEE'.",
+        maoriHint: "Say this when you arrive at her family's home." },
+      { shona: "Ndapedza", english: "I'm done / I've finished", pronunciation: "nda-PED-za",
+        note: "Nda- = 'nd' blended into 'a'. Three syllables, stress on 'PED'. Ends on a clear 'a'.",
+        maoriHint: "Say after finishing a meal, task, or long day at work." },
+    ],
+    culturalNote: "Food and sharing meals are central to Shona family life. Sadza (a thick maize meal staple) is eaten with the hands from a shared plate, and refusing food can be seen as impolite.",
+    dailyChallenge: "Say 'Mangwanani!' when you wake up and 'Usiku wakanaka' at bedtime every day this week.",
+  },
+  {
+    week: 4,
+    title: "Mhuri — Family & Community",
+    emoji: "4",
+    color: "var(--leaf)",
+    description: "Family terms and respectful language. Essential for meeting her whānau.",
+    phrases: [
+      { shona: "Mhuri", english: "Family", pronunciation: "MHOO-ree",
+        note: "mh = breathy m. Lips together as for 'm', soft breath pushes through. Two syllables.",
+        maoriHint: "Like 'whānau', the most important word in both cultures." },
+      { shona: "Amai", english: "Mother / Ma'am (respectful)", pronunciation: "a-MY",
+        note: "Two syllables: 'a' (ah) then 'mai' (rhymes with 'my'). Stress on 'MY'. Clean vowels.",
+        maoriHint: "Use this when speaking to or about her mother, always respectful." },
+      { shona: "Baba", english: "Father / Sir (respectful)", pronunciation: "BA-ba",
+        note: "Two equal syllables, stress on the first: 'BA·ba'. Both a's are the same pure 'ah'.",
+        maoriHint: "Use this when speaking to or about her father." },
+      { shona: "Mukoma", english: "Older brother / respected older male", pronunciation: "moo-KO-ma",
+        note: "Three syllables: 'moo·KO·ma'. Stress on 'KO'. All vowels pure, no drifting.",
+        maoriHint: "Like 'tuakana' for males, use it as a title of respect." },
+      { shona: "Hanzvadzi", english: "Sister / sibling of opposite sex", pronunciation: "han-zva-DZEE",
+        note: "nzv = a rare three-consonant cluster: prenasalised nz flows into v as one unit. dz is one sound.",
+        maoriHint: "Use this for her sisters, it shows you know the family terms." },
+      { shona: "Sekuru", english: "Uncle / Grandfather / respected elder man", pronunciation: "seh-KOO-roo",
+        note: "Three syllables: 'seh·KOO·roo'. Stress on 'KOO'. The r is lightly rolled. Ends on 'oo'.",
+        maoriHint: "Also used as a respectful title for older men, like 'Uncle' in te ao Māori." },
+      { shona: "Ambuya", english: "Grandmother / respected elder woman", pronunciation: "am-BOO-ya",
+        note: "mb = one prenasalised sound, 'm' and 'b' fire together. 'am·BOO·ya', stress on 'BOO'.",
+        maoriHint: "Always greet Ambuya first when entering the home, she holds the highest respect." },
+      { shona: "Tinogara pamwe chete", english: "We stay / live together", pronunciation: "tee-no-GA-ra · PAM-weh · CHEH-teh",
+        note: "Three words: 'tee·no·GA·ra' · 'PAM·weh' · 'CHEH·teh'. pamwe has a blended mw.",
+        maoriHint: "A phrase about togetherness and community, like 'kotahitanga'." },
+    ],
+    culturalNote: "In Shona culture, 'Sekuru' and 'Ambuya' are used as titles of respect for elders, not only blood relatives. Using the right family term shows you understand and honour the family structure.",
+    dailyChallenge: "Practice using 'Amai' and 'Baba' correctly. Discuss with your partner how her family members should be addressed.",
+  },
+  {
+    week: 5,
+    title: "Kutaura — Conversation Skills",
+    emoji: "5",
+    color: "var(--plum)",
+    description: "Navigate real conversations. Ask questions, show understanding, and keep talking even when you're unsure.",
+    phrases: [
+      { shona: "Ndinoziva", english: "I know", pronunciation: "ndee-no-ZEE-va",
+        note: "Ndi- = blended nd into ee. Four syllables: 'ndee·no·ZEE·va'. Stress on 'ZEE'.",
+        maoriHint: "Like 'e mōhio ana ahau'. Say it with confidence when you get something right." },
+      { shona: "Handizivi", english: "I don't know", pronunciation: "han-dee-ZEE-vee",
+        note: "Four syllables: 'han·dee·ZEE·vee'. The nd in -ndi- is blended. Stress on 'ZEE'.",
+        maoriHint: "Honest and humble, use it freely, no shame in not knowing yet." },
+      { shona: "Pindurai zvakare", english: "Please say that again", pronunciation: "peen-DOO-rye · ZVA-ka-reh",
+        note: "pindurai = 'peen·DOO·rye'. zvakare: zv is one whistled unit into 'a'. 'ZVA·ka·reh'.",
+        maoriHint: "Your most important phrase as a learner, use it without hesitation." },
+      { shona: "Taura zvinyore", english: "Speak slowly / more simply please", pronunciation: "TAW-ra · zvee-NYO-reh",
+        note: "zv in zvinyore is one whistled unit into 'ee'. ny is one blended sound, like 'ñ' in Spanish.",
+        maoriHint: "Tell her family to slow down, they'll appreciate you're trying." },
+      { shona: "Ndichadzidza", english: "I will learn", pronunciation: "ndee-cha-DZEE-dza",
+        note: "Ndi- = blended nd into ee. dz is one sound (like 'ds' in 'reads'). 'ndee·cha·DZEE·dza'.",
+        maoriHint: "Say this with pride, it will earn instant warmth from her family." },
+      { shona: "Ini ndinoedza", english: "I am trying", pronunciation: "EE-nee · ndee-no-ED-za",
+        note: "ini = 'EE·nee', two clean syllables. ndinoedza: Ndi- blended, then 'no·ED·za'.",
+        maoriHint: "The effort alone will make her whole family love you." },
+      { shona: "Zvakanaka here?", english: "Is it okay? / Is that good?", pronunciation: "zva-ka-NA-ka · HEH-reh",
+        note: "zv = one whistled unit into 'a'. 'zva·ka·NA·ka', stress on 'NA'. here = 'HEH·reh'.",
+        maoriHint: "Check in during conversations, it shows you're engaged." },
+      { shona: "Ndinofara", english: "I am happy", pronunciation: "ndee-no-FA-ra",
+        note: "Ndi- = blended nd into ee. Four syllables: 'ndee·no·FA·ra'. Stress on 'FA'.",
+        maoriHint: "Simple and powerful, say it whenever she does something that makes you happy." },
+    ],
+    culturalNote: "Zimbabweans deeply appreciate when someone makes the effort to learn Shona, even imperfectly. Trying and getting it slightly wrong earns far more goodwill than not trying at all.",
+    dailyChallenge: "Have a full 5-minute conversation using only Shona words you know, filling gaps with 'Handizivi' and 'Pindurai zvakare'.",
+  },
+];
+
+const alphabet = [
+  { letter: "A", sound: "ah (like 'car')", example: "Amai" },
+  { letter: "B", sound: "b (like 'book')", example: "Baba" },
+  { letter: "CH", sound: "ch (like 'church')", example: "Chena (white)" },
+  { letter: "D", sound: "d (like 'dog')", example: "Dai (if only)" },
+  { letter: "DZ", sound: "dz (like 'reads')", example: "Dzidza (learn)" },
+  { letter: "E", sound: "eh (like 'bed')", example: "Enda (go)" },
+  { letter: "F", sound: "f (like 'fun')", example: "Famba (walk)" },
+  { letter: "G", sound: "g (like 'go')", example: "Guta (city)" },
+  { letter: "H", sound: "h (like 'hot')", example: "Huya (come)" },
+  { letter: "I", sound: "ee (like 'see')", example: "Ini (I/me)" },
+  { letter: "K", sound: "k (like 'kite')", example: "Kuda (to love)" },
+  { letter: "M", sound: "m (like 'mat')", example: "Moyo (heart)" },
+  { letter: "MH", sound: "breathy m: lips together as for 'm', a soft breath pushes through", example: "Mhoro (hello)", special: true },
+  { letter: "N", sound: "n (like 'no')", example: "Nzira (path/way)" },
+  { letter: "O", sound: "oh (like 'go')", example: "Onai (look/see)" },
+  { letter: "R", sound: "slightly rolled r", example: "Rudo (love)" },
+  { letter: "S", sound: "s (like 'sun')", example: "Seka (laugh)" },
+  { letter: "SV", sound: "whistled unit: round lips slightly, blend 's' and 'v' as one sound", example: "Svika (arrive)", special: true },
+  { letter: "T", sound: "t (like 'top')", example: "Taura (speak)" },
+  { letter: "U", sound: "oo (like 'moon')", example: "Uya (come)" },
+  { letter: "V", sound: "v (like 'vine')", example: "Vanhu (people)" },
+  { letter: "W", sound: "w (like 'wet')", example: "Wakanaka (good/beautiful)" },
+  { letter: "Z", sound: "z (like 'zoo')", example: "Zita (name)" },
+  { letter: "ZV", sound: "whistled unit: same as SV but voiced. Round lips, push 'zv' as one", example: "Zvakanaka (good)", special: true },
+];
+
+/* ---------- State (localStorage) ---------- */
+const STORAGE_KEY = "dzidza-shona-progress-v1";
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+  catch { return {}; }
+}
+function saveState(s) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch {}
+}
+let learned = loadState();          // { "w0-p2": true, ... }
+let activeTab = "plan";
+let activeWeek = 0;
+let openCards = {};                 // ephemeral, not persisted
+
+const totalPhrases = lessons.reduce((n, l) => n + l.phrases.length, 0);
+
+function phraseKey(w, p) { return "w" + w + "-p" + p; }
+function weekLearnedCount(w) {
+  return lessons[w].phrases.reduce((n, _, p) => n + (learned[phraseKey(w, p)] ? 1 : 0), 0);
+}
+function totalLearned() {
+  return Object.values(learned).filter(Boolean).length;
+}
+
+/* ---------- Rendering ---------- */
+const content = document.getElementById("content");
+
+function render() {
+  document.querySelectorAll("nav.tabs button").forEach(b =>
+    b.classList.toggle("active", b.dataset.tab === activeTab));
+  if (activeTab === "plan") renderPlan();
+  else if (activeTab === "phrases") renderPhrases();
+  else renderAlphabet();
+  updateHeaderProgress();
+  content.firstElementChild && content.firstElementChild.classList.add("fade");
+}
+
+function updateHeaderProgress() {
+  const hp = document.getElementById("hdrProgress");
+  const done = totalLearned();
+  if (done === 0) { hp.style.display = "none"; return; }
+  hp.style.display = "inline-flex";
+  const pct = Math.round((done / totalPhrases) * 100);
+  document.getElementById("progPct").textContent = pct + "%";
+  document.getElementById("progCount").textContent = done + " of " + totalPhrases;
+  const C = 2 * Math.PI * 16; // ~100.5
+  document.getElementById("ringFg").style.strokeDashoffset = C * (1 - done / totalPhrases);
+}
+
+function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function renderPlan() {
+  const tips = [
+    "Practice a little every day. Even 5 minutes sticks better than 1 hour once a week.",
+    "Label things around your home with their Shona names.",
+    "Watch Zimbabwean YouTube videos or music together for ear training.",
+    "Don't be afraid to make mistakes, her family will adore the effort.",
+    "Connect Shona to Māori where you can. Both are beautiful oral traditions with pure vowels.",
+  ];
+  let html = '<p class="lead">A 5-week beginner journey, one week at a time. Each week builds on the last. Start today with Week 1 and work through the plan together. Tap any week to jump into its phrases.</p>';
+  html += '<div class="weeks">';
+  lessons.forEach((l, i) => {
+    const c = weekLearnedCount(i), t = l.phrases.length;
+    const pct = Math.round((c / t) * 100);
+    const complete = c === t;
+    html += `
+      <div class="week-card" style="--wc:${l.color}" data-goweek="${i}">
+        <div class="week-emoji">${l.emoji}</div>
+        <div class="week-body">
+          <span class="week-tag">Week ${i + 1}${i === 0 && c === 0 ? " · Start here" : ""}</span>
+          <div class="week-title">${esc(l.title)}</div>
+          <div class="week-desc">${esc(l.description)}</div>
+        </div>
+        <div class="week-meta">
+          <span class="${complete ? "done" : ""}">${complete ? "✓ done" : c + "/" + t}</span>
+          <div class="week-bar"><span style="width:${pct}%"></span></div>
+        </div>
+      </div>`;
+  });
+  html += '</div>';
+  html += '<div class="panel"><div class="panel-h" style="color:var(--gold)">Tips for success</div>';
+  tips.forEach(t => { html += `<div class="tip"><span class="check">✓</span><span>${esc(t)}</span></div>`; });
+  html += '</div>';
+
+  if (totalLearned() > 0) {
+    html += '<div class="reset-row"><button class="reset-btn" id="resetBtn">Reset all progress</button></div>';
+  }
+  content.innerHTML = html;
+
+  content.querySelectorAll("[data-goweek]").forEach(el =>
+    el.addEventListener("click", () => { activeWeek = +el.dataset.goweek; activeTab = "phrases"; openCards = {}; render(); }));
+  const rb = document.getElementById("resetBtn");
+  if (rb) rb.addEventListener("click", resetProgress);
+}
+
+function renderPhrases() {
+  const l = lessons[activeWeek];
+  const c = weekLearnedCount(activeWeek), t = l.phrases.length;
+  const pct = Math.round((c / t) * 100);
+
+  let html = '<div class="pills">';
+  lessons.forEach((ls, i) => {
+    const done = weekLearnedCount(i) === ls.phrases.length;
+    html += `<button class="pill ${i === activeWeek ? "active" : ""} ${done ? "complete" : ""}"
+      style="${i === activeWeek ? "background:" + ls.color + ";" : ""}" data-week="${i}">
+      W${i + 1}<span class="pdot"></span></button>`;
+  });
+  html += '</div>';
+
+  html += `<div class="banner" style="--wc:${l.color}">
+    <div class="banner-title"><span class="banner-emoji">${l.emoji}</span>${esc(l.title)}</div>
+    <div class="banner-desc">${esc(l.description)}</div>
+    <div class="banner-prog">
+      <div class="bar"><span style="width:${pct}%"></span></div>
+      <div class="num">${c} / ${t} learned</div>
+    </div>
+  </div>`;
+
+  html += '<div class="hint-row">Tap a card for pronunciation &middot; tap the circle to mark learned</div>';
+  html += '<div class="cards">';
+  l.phrases.forEach((p, i) => {
+    const key = phraseKey(activeWeek, i);
+    const isLearned = !!learned[key];
+    const isOpen = !!openCards[i];
+    html += `
+      <div class="card ${isLearned ? "learned" : ""} ${isOpen ? "open" : ""}" style="--wc:${l.color}" data-idx="${i}">
+        <div class="card-head" data-toggle="${i}">
+          <button class="learn-btn" data-learn="${i}" title="Mark learned">✓</button>
+          <div class="card-main">
+            <div class="shona">${esc(p.shona)}</div>
+            <div class="english">${esc(p.english)}</div>
+          </div>
+          <div class="chev">▼</div>
+        </div>
+        <div class="card-body">
+          <div class="card-body-inner">
+            <div class="field">
+              <div class="field-label" style="color:var(--gold-deep)">Pronunciation</div>
+              <div class="pron">${esc(p.pronunciation)}</div>
+            </div>
+            ${p.note ? `<div class="field note-box">
+              <div class="field-label">How to say it</div>
+              <div class="note-text">${esc(p.note)}</div>
+            </div>` : ""}
+            <div class="field maori">
+              <div class="field-label">Māori hook</div>
+              <div class="maori-text">${esc(p.maoriHint)}</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  });
+  html += '</div>';
+
+  html += `<div class="culture"><div class="field-label">Cultural note</div><p>${esc(l.culturalNote)}</p></div>`;
+  html += `<div class="challenge"><div class="field-label">Daily challenge</div><p>${esc(l.dailyChallenge)}</p></div>`;
+
+  content.innerHTML = html;
+
+  content.querySelectorAll("[data-week]").forEach(el =>
+    el.addEventListener("click", () => { activeWeek = +el.dataset.week; openCards = {}; render(); }));
+  content.querySelectorAll("[data-toggle]").forEach(el =>
+    el.addEventListener("click", () => { const i = +el.dataset.toggle; openCards[i] = !openCards[i]; render(); }));
+  content.querySelectorAll("[data-learn]").forEach(el =>
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const i = +el.dataset.learn;
+      const key = phraseKey(activeWeek, i);
+      learned[key] = !learned[key];
+      saveState(learned);
+      const justFinished = learned[key] && weekLearnedCount(activeWeek) === lessons[activeWeek].phrases.length;
+      render();
+      if (justFinished) toast("Week " + (activeWeek + 1) + " complete! Makorokoto 🎉");
+      else if (learned[key]) toast("Marked learned");
+    }));
+}
+
+function renderAlphabet() {
+  let html = '<p class="lead">Shona uses the Latin alphabet with some unique letter combinations. Most vowels sound exactly like Māori vowels, a huge advantage you already have.</p>';
+  html += `<div class="alpha-note"><div class="field-label">Your head start</div>
+    <p>Shona vowels (A, E, I, O, U) are pure and consistent, just like in te reo Māori. You already know how to pronounce them correctly. Your main challenge will be the unique clusters like <b>MH</b>, <b>SV</b>, and <b>ZV</b>.</p></div>`;
+  html += '<div class="alpha-grid">';
+  alphabet.forEach(a => {
+    html += `<div class="alpha ${a.special ? "special" : ""}">
+      <div class="alpha-letter">${esc(a.letter)}</div>
+      <div class="alpha-body">
+        <div class="alpha-sound">${esc(a.sound)}</div>
+        <div class="alpha-eg">e.g. <b>${esc(a.example)}</b></div>
+      </div>
+      ${a.special ? '<span class="badge">UNIQUE</span>' : ""}
+    </div>`;
+  });
+  html += '</div>';
+  content.innerHTML = html;
+}
+
+/* ---------- Helpers ---------- */
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function resetProgress() {
+  if (!confirm("Reset all learning progress? This clears every phrase you've marked learned on this device.")) return;
+  learned = {};
+  saveState(learned);
+  render();
+  toast("Progress reset");
+}
+
+/* ---------- Wire up tabs ---------- */
+document.querySelectorAll("nav.tabs button").forEach(b =>
+  b.addEventListener("click", () => { activeTab = b.dataset.tab; render(); }));
+
+render();
+</script>
+</body>
+</html>
